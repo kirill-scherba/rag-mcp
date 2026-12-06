@@ -14,7 +14,6 @@ import (
 	"time"
 
 	"github.com/kirill-scherba/keyvalembd"
-	"github.com/kirill-scherba/s3lite"
 )
 
 const (
@@ -153,7 +152,7 @@ func (s *Store) LoadMeta(docKey string) *DocMeta { return s.loadMeta(docKey) }
 // storeMeta saves document metadata.
 func (s *Store) storeMeta(ctx context.Context, docKey string, meta DocMeta) error {
 	m, _ := json.Marshal(meta)
-	_, err := withEmbedderRetry(ctx, func() (*s3lite.ObjectInfo, error) {
+	_, err := withEmbedderRetry(ctx, func() (*keyvalembd.ObjectInfo, error) {
 		return s.kv.SetWithEmbedding(metaKey(docKey), m, "")
 	})
 	return err
@@ -203,7 +202,7 @@ func (s *Store) storeChunks(ctx context.Context, docKey string, chunks []string,
 			val["source"] = source
 		}
 		valJSON, _ := json.Marshal(val)
-		if _, err := withEmbedderRetry(ctx, func() (*s3lite.ObjectInfo, error) {
+		if _, err := withEmbedderRetry(ctx, func() (*keyvalembd.ObjectInfo, error) {
 			return s.kv.SetWithEmbedding(chunkKey, valJSON, chunk)
 		}); err != nil {
 			return fmt.Errorf("store chunk %d/%d: %w", i+1, len(chunks), err)
